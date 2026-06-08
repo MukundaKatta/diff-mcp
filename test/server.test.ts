@@ -56,3 +56,37 @@ test('empty inputs are handled', () => {
   const d = diffLines('', 'x');
   assert.equal(d.filter((e) => e.op === 'add').length, 1);
 });
+
+test('replacement emits del before add', () => {
+  const d = diffLines('a\nb\nc', 'a\nB\nc');
+  const delIdx = d.findIndex((e) => e.op === 'del' && e.text === 'b');
+  const addIdx = d.findIndex((e) => e.op === 'add' && e.text === 'B');
+  assert.ok(delIdx >= 0 && addIdx >= 0);
+  assert.ok(delIdx < addIdx, 'del should come before add');
+});
+
+test('renderUnified produces the full expected string', () => {
+  const d = diffLines('a\nb\nc', 'a\nB\nc');
+  assert.equal(renderUnified(d), ' a\n-b\n+B\n c');
+});
+
+test('handles multiple independent edits', () => {
+  const d = diffLines('a\nb\nc\nd', 'a\nx\nc\ny');
+  assert.deepEqual(
+    d.filter((e) => e.op === 'del').map((e) => e.text),
+    ['b', 'd'],
+  );
+  assert.deepEqual(
+    d.filter((e) => e.op === 'add').map((e) => e.text),
+    ['x', 'y'],
+  );
+  assert.deepEqual(
+    d.filter((e) => e.op === 'eq').map((e) => e.text),
+    ['a', 'c'],
+  );
+});
+
+test('renderUnified of identical input has only space-prefixed lines', () => {
+  const d = diffLines('a\nb', 'a\nb');
+  assert.equal(renderUnified(d), ' a\n b');
+});

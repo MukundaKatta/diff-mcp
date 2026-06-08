@@ -14,7 +14,7 @@ import {
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 export type DiffOp = 'eq' | 'add' | 'del';
 export interface DiffEntry {
